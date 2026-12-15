@@ -2,7 +2,7 @@
 
 Dokument etapu: [Etap2_Absolute_Cinema.pdf](Etap2_Absolute_Cinema.pdf) (wersja edytowalna: [.docx](Etap2_Absolute_Cinema.docx)).
 
-Architekturę opisano w notacji [C4](https://c4model.com/) — od kontekstu systemu, przez kontenery, do komponentów — oraz diagramem wdrożenia w AWS. Diagramy sekwencji przypadków użycia i modele encji znajdują się w dokumencie.
+Architekturę opisano w notacji [C4](https://c4model.com/) — kontekst systemu, kontenery, komponenty aplikacji webowej klienta — oraz diagramem wdrożenia w AWS. Diagramy sekwencji przypadków użycia i modele encji znajdują się w dokumencie.
 
 ## Diagramy C4
 
@@ -16,14 +16,11 @@ Trzy aplikacje klienckie, trzy serwisy z własnymi bazami PostgreSQL i broker Ra
 
 ![C4 poziom 2](diagramy/png/c4_l2_kontenery.png)
 
-### Poziom 3 — komponenty
+### Poziom 3 — komponenty aplikacji webowej klienta
 
-| Kontener | Diagram |
-|---|---|
-| Aplikacja webowa klienta | ![web](diagramy/png/c4_l3_web_klienta.png) |
-| Serwis SB — sprzedaż i bilety | ![SB](diagramy/png/c4_l3_sb.png) |
-| Serwis RS — repertuar i sale | ![RS](diagramy/png/c4_l3_rs.png) |
-| Serwis LO — program lojalnościowy | ![LO](diagramy/png/c4_l3_lo.png) |
+Moduły widoków odpowiadają krokom zakupu i obsłudze konta; API serwisów wywołują przez typowanych klientów API. Serwisy backendowe mają wspólną strukturę warstwową opisaną w dokumencie (p. 5.3.2).
+
+![C4 poziom 3](diagramy/png/c4_l3_web_klienta.png)
 
 ### Wdrożenie (AWS eu-central-1)
 

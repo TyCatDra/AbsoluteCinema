@@ -42,4 +42,4 @@ Klient dostaje bilet z kodem QR (na e-mail i na koncie). Kontroler skanuje kod p
 
 ## Dokumentacja
 
-- [Etap II — definicja architektury](docs/etap2/README.md) — dokument etapu oraz diagramy C4 (kontekst, kontenery, komponenty, wdrożenie)
+- [Etap II — definicja architektury](docs/etap2/README.md) — dokument etapu oraz diagramy C4 (kontekst, kontenery, komponenty aplikacji webowej, wdrożenie)
