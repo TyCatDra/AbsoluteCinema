@@ -1,0 +1,46 @@
+digraph G {
+graph [fontname="Liberation Sans", rankdir=TB, splines=true, nodesep=0.3, ranksep=0.55, pad=0.15, newrank=true, compound=true];
+node [fontname="Liberation Sans", fontcolor="white", style="rounded,filled", shape=box, margin="0.12,0.06", color="#2b2b2b", penwidth=0.8];
+edge [fontname="Liberation Sans", fontsize=13, color="#4a4a4a", fontcolor="#222222", arrowsize=0.8, penwidth=1.1];
+subgraph cluster_dev { label=<<font point-size="15" color="#5B6770"><b>Urządzenia użytkowników [przeglądarka]</b></font>>; style="rounded"; color="#5B6770"; penwidth=1.5; margin=14;
+{rank=same; webc [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Aplikacja webowa klienta</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr><tr><td><font point-size="13">komputer / telefon</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+mobc [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Aplikacja kontrolera</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr><tr><td><font point-size="13">Zebra / telefon</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+panelc [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Panel pracownika</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr><tr><td><font point-size="13">komputer</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+}
+webc -> mobc -> panelc [style=invis];
+}
+subgraph cluster_aws { label=<<font point-size="15" color="#5B6770"><b>AWS eu-central-1 (Frankfurt)</b></font>>; style="rounded"; color="#5B6770"; penwidth=1.5; margin=14;
+cf [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>CloudFront + S3</b></font></td></tr><tr><td><font point-size="12">[Węzeł: CDN, prywatny bucket (OAC)]</font></td></tr><tr><td><font point-size="13">pliki statyczne<br/>trzech aplikacji</font></td></tr></table>>, fillcolor="#5B6770", fontcolor="white", shape=box, style="rounded,filled"];
+subgraph cluster_vpc { label=<<font point-size="15" color="#5B6770"><b>VPC</b></font>>; style="rounded"; color="#5B6770"; penwidth=1.5; margin=14;
+{rank=same; alb [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Application Load Balancer</b></font></td></tr><tr><td><font point-size="12">[Węzeł: podsieć publiczna]</font></td></tr><tr><td><font point-size="13">TLS (ACM),<br/>/api/rs, /api/sb, /api/lo</font></td></tr></table>>, fillcolor="#5B6770", fontcolor="white", shape=box, style="rounded,filled"];
+}
+subgraph cluster_ecs { label=<<font point-size="15" color="#5B6770"><b>Amazon ECS / AWS Fargate [podsieci prywatne, min. 2 AZ]</b></font>>; style="rounded"; color="#5B6770"; penwidth=1.5; margin=14;
+{rank=same; rs [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis RS</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr><tr><td><font point-size="13">2–4 zadania<br/>0,5 vCPU / 1 GB</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+sb [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis SB</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr><tr><td><font point-size="13">2–6 zadań<br/>1 vCPU / 2 GB</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+lo [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis LO</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr><tr><td><font point-size="13">2–4 zadania<br/>0,5 vCPU / 1 GB</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+}
+rs -> sb -> lo [style=invis];
+}
+subgraph cluster_data { label=<<font point-size="15" color="#5B6770"><b>Usługi zarządzane [podsieci prywatne]</b></font>>; style="rounded"; color="#5B6770"; penwidth=1.5; margin=14;
+{rank=same; rds [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>RDS PostgreSQL</b></font></td></tr><tr><td><font point-size="12">[Węzeł: db.m7g.large, Multi-AZ]</font></td></tr><tr><td><font point-size="13">bazy RS, SB, LO<br/>primary + standby</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+mq [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Amazon MQ</b></font></td></tr><tr><td><font point-size="12">[Węzeł: RabbitMQ, 3 × mq.m7g.large]</font></td></tr><tr><td><font point-size="13">kolejki quorum<br/>w 3 AZ</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+}
+rds -> mq [style=invis];
+}
+}
+ops [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>CloudWatch, Secrets Manager</b></font></td></tr><tr><td><font point-size="12">[Węzeł: usługi AWS]</font></td></tr><tr><td><font point-size="13">logi, metryki, alarmy, sekrety</font></td></tr></table>>, fillcolor="#5B6770", fontcolor="white", shape=box, style="rounded,filled"];
+{rank=same; cf; alb}
+}
+{rank=same; stripe [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Stripe</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+smtp [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwer poczty</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+tmdb [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>TMDB API</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+}
+stripe -> smtp -> tmdb [style=invis];
+webc -> cf [label=" pliki aplikacji\n [HTTPS]", ltail=cluster_dev]; webc -> alb [label=" API [HTTPS]", ltail=cluster_dev];
+rds -> ops [style=invis]; mq -> ops [style=invis];
+alb -> sb [label=" HTTP", lhead=cluster_ecs];
+sb -> rds [label=" SQL/TLS", ltail=cluster_ecs]; sb -> mq [label=" AMQPS", ltail=cluster_ecs];
+lo -> ops [xlabel=" logi, sekrety", ltail=cluster_ecs, style=dashed, constraint=false];
+ops -> smtp [style=invis];
+sb -> stripe [label=" HTTPS"]; sb -> smtp [label=" SMTP/TLS"]; rs -> tmdb [label=" HTTPS"];
+}

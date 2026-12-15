@@ -1,0 +1,21 @@
+digraph G {
+graph [fontname="Liberation Sans", rankdir=TB, splines=true, nodesep=0.35, ranksep=0.55, pad=0.15, newrank=true, compound=true];
+node [fontname="Liberation Sans", fontcolor="white", style="rounded,filled", shape=box, margin="0.12,0.06", color="#2b2b2b", penwidth=0.8];
+edge [fontname="Liberation Sans", fontsize=13, color="#4a4a4a", fontcolor="#222222", arrowsize=0.8, penwidth=1.1];
+graph [nodesep=0.5, ranksep=0.8];
+{rank=same; klient [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Klient</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr><tr><td><font point-size="13">kupuje bilety,<br/>zbiera punkty</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+kontroler [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Kontroler</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr><tr><td><font point-size="13">skanuje<br/>bilety QR</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+manager [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Manager kina</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr><tr><td><font point-size="13">seanse i cenniki<br/>swojego kina</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+admin [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Administrator</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr><tr><td><font point-size="13">struktura sieci,<br/>pracownicy, nagrody</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+}
+klient -> kontroler -> manager -> admin [style=invis];
+sys [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Absolute Cinema</b></font></td></tr><tr><td><font point-size="12">[System]</font></td></tr><tr><td><font point-size="13">repertuar i sale (RS)<br/>sprzedaż i bilety (SB)<br/>program lojalnościowy (LO)</font></td></tr></table>>, fillcolor="#1168BD", fontcolor="white", shape=box, style="rounded,filled"];
+{rank=same; stripe [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Stripe</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr><tr><td><font point-size="13">płatności, zwroty</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+smtp [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwer poczty</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr><tr><td><font point-size="13">e-maile z biletami</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+tmdb [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>TMDB API</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr><tr><td><font point-size="13">dane filmów</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+}
+stripe -> smtp -> tmdb [style=invis];
+klient -> sys [label=" zakup, zwrot,\n konto"]; kontroler -> sys [label=" walidacja QR"];
+manager -> sys [label=" repertuar,\n raporty"]; admin -> sys [label=" kina, sale,\n nagrody"];
+sys -> stripe [label=" płatności,\n zwroty, webhook", dir=both]; sys -> smtp [label=" bilety,\n powiadomienia"]; sys -> tmdb [label=" import\n filmów"];
+}

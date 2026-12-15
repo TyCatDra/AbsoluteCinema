@@ -1,0 +1,47 @@
+digraph G {
+graph [fontname="Liberation Sans", rankdir=TB, splines=true, nodesep=0.22, ranksep=0.5, pad=0.15, newrank=true, compound=true];
+node [fontname="Liberation Sans", fontcolor="white", style="rounded,filled", shape=box, margin="0.12,0.06", color="#2b2b2b", penwidth=0.8];
+edge [fontname="Liberation Sans", fontsize=13, color="#4a4a4a", fontcolor="#222222", arrowsize=0.8, penwidth=1.1];
+{rank=same; web [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Aplikacja webowa</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+mob [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Aplikacja kontrolera</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+}
+web -> mob [style=invis];
+subgraph cluster_svc { label=<<font point-size="15" color="#1168BD"><b>Serwis SB — Sprzedaż i bilety [Kontener: Python / FastAPI]</b></font>>; style="dashed,rounded"; color="#1168BD"; penwidth=1.5; margin=14;
+{rank=same; cons [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Konsument zdarzeń</b></font></td></tr><tr><td><font point-size="12">[Komponent: aio-pika]</font></td></tr><tr><td><font point-size="13">seanse RS,<br/>usunięcie konta</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+api [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>API REST</b></font></td></tr><tr><td><font point-size="12">[Komponent: routery FastAPI]</font></td></tr><tr><td><font point-size="13">plan sali, zamówienia,<br/>bilety, zwroty, skany</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+hook [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Webhook Stripe</b></font></td></tr><tr><td><font point-size="12">[Komponent: endpoint]</font></td></tr><tr><td><font point-size="13">weryfikacja podpisu</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+}
+cons -> api -> hook [style=invis];
+{rank=same; rez [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Rezerwacje</b></font></td></tr><tr><td><font point-size="12">[Komponent]</font></td></tr><tr><td><font point-size="13">replika seansu, blokady<br/>1–10 miejsc, wygaszanie</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+zwr [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Zwroty</b></font></td></tr><tr><td><font point-size="12">[Komponent]</font></td></tr><tr><td><font point-size="13">zwrot klienta,<br/>odwołanie seansu</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+zam [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Zamówienia i wycena</b></font></td></tr><tr><td><font point-size="12">[Komponent]</font></td></tr><tr><td><font point-size="13">cennik seansu,<br/>kupon, kwoty</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+bil [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Bilety i kontrola</b></font></td></tr><tr><td><font point-size="12">[Komponent]</font></td></tr><tr><td><font point-size="13">token QR, walidacja,<br/>rejestr Skan</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+plat [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Płatności</b></font></td></tr><tr><td><font point-size="12">[Komponent]</font></td></tr><tr><td><font point-size="13">sesje, idempotencja<br/>webhooka</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+}
+rez -> zwr -> zam -> bil -> plat [style=invis];
+{rank=same; adrs [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Klient RS</b></font></td></tr><tr><td><font point-size="12">[Komponent: adapter REST]</font></td></tr><tr><td><font point-size="13">plan sali, cennik</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+repo [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Repozytoria</b></font></td></tr><tr><td><font point-size="12">[Komponent: infrastruktura]</font></td></tr><tr><td><font point-size="13">SQLAlchemy, transakcje</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+outbox [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Publikator outbox</b></font></td></tr><tr><td><font point-size="12">[Komponent: proces]</font></td></tr><tr><td><font point-size="13">zdarzenia SB</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+adlo [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Klient LO</b></font></td></tr><tr><td><font point-size="12">[Komponent: adapter REST]</font></td></tr><tr><td><font point-size="13">kupony</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+admail [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Adapter SMTP</b></font></td></tr><tr><td><font point-size="12">[Komponent: adapter]</font></td></tr><tr><td><font point-size="13">e-maile</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+adstripe [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Adapter Stripe</b></font></td></tr><tr><td><font point-size="12">[Komponent: adapter]</font></td></tr><tr><td><font point-size="13">sesje, zwroty</font></td></tr></table>>, fillcolor="#85BBF0", fontcolor="#0b2a4a", shape=box, style="rounded,filled"];
+}
+adrs -> repo -> outbox -> adlo -> admail -> adstripe [style=invis];
+}
+{rank=same; rs [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis RS</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+db [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Baza SB</b></font></td></tr><tr><td><font point-size="12">[PostgreSQL]</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+mq [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Broker</b></font></td></tr><tr><td><font point-size="12">[RabbitMQ]</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+lo [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis LO</b></font></td></tr><tr><td><font point-size="12">[Kontener]</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+smtp [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwer poczty</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+stripe [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Stripe</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+}
+rs -> db -> mq -> lo -> smtp -> stripe [style=invis];
+web -> api [label=" REST"]; mob -> api [label=" REST"];
+mq -> cons [xlabel=" AMQP", constraint=false]; stripe -> hook [xlabel=" webhook", constraint=false];
+cons -> rez [label=" publikacja"]; cons -> zwr [label=" odwołanie"];
+api -> rez; api -> zam; api -> bil; api -> zwr; hook -> plat;
+plat -> bil [xlabel=" wystaw bilety", constraint=false];
+rez -> repo; rez -> adrs; zwr -> repo; zwr -> adstripe; zam -> repo; zam -> adlo; bil -> repo; bil -> admail; plat -> adstripe; plat -> repo;
+repo -> db [label=" SQL"]; outbox -> db [label=" outbox", dir=back]; outbox -> mq [label=" AMQP"];
+adrs -> rs [label=" REST"]; adlo -> lo [label=" REST"]; adstripe -> stripe [label=" HTTPS"]; admail -> smtp [label=" SMTP"];
+}

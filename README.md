@@ -39,3 +39,7 @@ Klient dostaje bilet z kodem QR (na e-mail i na koncie). Kontroler skanuje kod p
 - **TMDB API** - opisy filmów, obsada, plakaty itd.
 - **E-mail** - wysyłka biletów
 
+
+## Dokumentacja
+
+- [Etap II — definicja architektury](docs/etap2/README.md) — dokument etapu oraz diagramy C4 (kontekst, kontenery, komponenty, wdrożenie)

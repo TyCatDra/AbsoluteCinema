@@ -1,0 +1,46 @@
+digraph G {
+graph [fontname="Liberation Sans", rankdir=TB, splines=true, nodesep=0.35, ranksep=0.55, pad=0.15, newrank=true, compound=true];
+node [fontname="Liberation Sans", fontcolor="white", style="rounded,filled", shape=box, margin="0.12,0.06", color="#2b2b2b", penwidth=0.8];
+edge [fontname="Liberation Sans", fontsize=13, color="#4a4a4a", fontcolor="#222222", arrowsize=0.8, penwidth=1.1];
+{rank=same; manager [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Manager kina</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+admin [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Administrator</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+klient [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Klient</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr><tr><td><font point-size="13">komputer / telefon</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+kontroler [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Kontroler</b></font></td></tr><tr><td><font point-size="12">[Osoba]</font></td></tr><tr><td><font point-size="13">Zebra / telefon</font></td></tr></table>>, fillcolor="#08427B", fontcolor="white", shape=box, style="rounded,filled"];
+}
+manager -> admin -> klient -> kontroler [style=invis];
+subgraph cluster_sys { label=<<font point-size="15" color="#1168BD"><b>Absolute Cinema [System]</b></font>>; style="dashed,rounded"; color="#1168BD"; penwidth=1.5; margin=14;
+{rank=same; panel [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Panel webowy<br/>pracownika</b></font></td></tr><tr><td><font point-size="12">[React, SPA]</font></td></tr><tr><td><font point-size="13">repertuar, sale, nagrody</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+web [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Aplikacja webowa<br/>klienta</b></font></td></tr><tr><td><font point-size="12">[React, SPA]</font></td></tr><tr><td><font point-size="13">zakup, bilety, konto</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+mob [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Aplikacja mobilna<br/>kontrolera</b></font></td></tr><tr><td><font point-size="12">[React, PWA]</font></td></tr><tr><td><font point-size="13">skaner QR</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+}
+panel -> web -> mob [style=invis];
+{rank=same; rs [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis RS</b></font></td></tr><tr><td><font point-size="12">[Python / FastAPI]</font></td></tr><tr><td><font point-size="13">repertuar i sale</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+sb [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis SB</b></font></td></tr><tr><td><font point-size="12">[Python / FastAPI]</font></td></tr><tr><td><font point-size="13">sprzedaż i bilety</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+lo [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwis LO</b></font></td></tr><tr><td><font point-size="12">[Python / FastAPI]</font></td></tr><tr><td><font point-size="13">lojalność</font></td></tr></table>>, fillcolor="#438DD5", fontcolor="white", shape=box, style="rounded,filled"];
+}
+rs -> sb -> lo [style=invis];
+{rank=same; dbrs [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Baza RS</b></font></td></tr><tr><td><font point-size="12">[PostgreSQL]</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+dbsb [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Baza SB</b></font></td></tr><tr><td><font point-size="12">[PostgreSQL]</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+mq [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Broker</b></font></td></tr><tr><td><font point-size="12">[RabbitMQ]</font></td></tr><tr><td><font point-size="13">zdarzenia</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+dblo [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Baza LO</b></font></td></tr><tr><td><font point-size="12">[PostgreSQL]</font></td></tr></table>>, fillcolor="#2E6DA4", fontcolor="white", shape=cylinder, style="filled"];
+}
+dbrs -> dbsb -> mq -> dblo [style=invis];
+}
+{rank=same; tmdb [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>TMDB API</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+stripe [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Stripe</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+smtp [label=<<table border="0" cellborder="0" cellspacing="1"><tr><td><font point-size="17"><b>Serwer poczty</b></font></td></tr><tr><td><font point-size="12">[System zewn.]</font></td></tr></table>>, fillcolor="#7A7A7A", fontcolor="white", shape=box, style="rounded,filled"];
+legend [shape=plaintext, style="", label=<<table border="0" cellspacing="3"><tr><td colspan="2" align="left"><font color="#222222" point-size="13"><b>Legenda</b></font></td></tr><tr><td bgcolor="#08427B" width="18" height="14"></td><td align="left"><font color="#222222" point-size="13">Osoba</font></td></tr><tr><td bgcolor="#438DD5" width="18" height="14"></td><td align="left"><font color="#222222" point-size="13">Kontener aplikacyjny</font></td></tr><tr><td bgcolor="#2E6DA4" width="18" height="14"></td><td align="left"><font color="#222222" point-size="13">Baza danych / broker</font></td></tr><tr><td bgcolor="#7A7A7A" width="18" height="14"></td><td align="left"><font color="#222222" point-size="13">System zewnętrzny</font></td></tr><tr><td colspan="2" align="left"><font color="#222222" point-size="12">Aplikacje → serwisy: REST/HTTPS przez ALB<br align="left"/>Serwisy ↔ broker: AMQP<br align="left"/></font></td></tr></table>>];
+}
+tmdb -> stripe -> smtp -> legend [style=invis];
+dbrs -> tmdb [style=invis]; dbsb -> stripe [style=invis]; mq -> smtp [style=invis]; dblo -> legend [style=invis];
+manager -> panel; admin -> panel; klient -> web; kontroler -> mob;
+panel -> rs [label=" zarządzanie"]; panel -> lo [label=" nagrody"];
+web -> rs [label=" repertuar"]; web -> sb [label=" zakup, zwroty"]; web -> lo [label=" konto, kupony"];
+mob -> sb [label=" walidacja QR"]; mob -> rs [label=" logowanie", style=dashed];
+rs -> sb [label="plan sali", dir=back]; sb -> lo [label="kupon"];
+rs -> dbrs; sb -> dbsb; lo -> dblo;
+rs -> mq [label=" zdarzenia seansów"]; mq -> sb [label=" zdarzenia\n seansów"];
+sb -> mq [label=" zakupy,\n zwroty"]; mq -> lo [label=" zakupy,\n zwroty"];
+lo -> mq [xlabel=" usunięcie\n konta", style=dashed, constraint=false];
+sb -> stripe [label=" płatności", dir=both]; sb -> smtp [label=" e-maile"]; rs -> tmdb [label=" import filmów"];
+}
