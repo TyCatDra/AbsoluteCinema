@@ -12,7 +12,7 @@ Architekturę opisano w notacji [C4](https://c4model.com/) — kontekst systemu,
 
 ### Poziom 2 — kontenery
 
-Trzy aplikacje klienckie, trzy serwisy z własnymi bazami PostgreSQL i broker RabbitMQ. Aplikacje wywołują serwisy przez REST (ALB), serwisy wymieniają zdarzenia przez brokera.
+Trzy aplikacje klienckie wywołują serwisy przez bramę API (ALB). Serwisy RS, LO i SB mają własne bazy PostgreSQL, wymieniają zdarzenia przez brokera RabbitMQ, a SB odpytuje RS (plan sali) i LO (kupon) przez REST.
 
 ![C4 poziom 2](diagramy/png/c4_l2_kontenery.png)
 
@@ -28,10 +28,10 @@ Moduły widoków odpowiadają krokom zakupu i obsłudze konta; API serwisów wyw
 
 ## Generowanie diagramów
 
-Źródłem diagramów jest [`diagramy/generate.py`](diagramy/generate.py). Skrypt zapisuje pliki `.dot` do `diagramy/src/` i renderuje je do `diagramy/png/` (250 dpi) oraz `diagramy/svg/`.
+Źródłem diagramów jest [`diagramy/generate.py`](diagramy/generate.py). Skrypt zapisuje pliki `.dot` do `diagramy/src/` i renderuje je do `diagramy/png/` (250 dpi) oraz `diagramy/svg/`. Diagram kontenerów ma ręcznie ustalony układ — rysuje go [`diagramy/l2_svg.py`](diagramy/l2_svg.py) jako SVG, a PNG powstaje przez Inkscape.
 
 ```bash
-# wymagany Graphviz (np. apt install graphviz) i czcionka Liberation Sans
+# wymagane: Graphviz, Inkscape i czcionka Liberation Sans
 python3 docs/etap2/diagramy/generate.py
 ```
 

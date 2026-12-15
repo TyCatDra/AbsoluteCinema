@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Generuje diagramy C4 architektury Absolute Cinema.
 
-Wymaga Graphviz (`dot`) w PATH. Uruchomienie:
+Wymaga Graphviz (`dot`) i Inkscape (render diagramu L2) w PATH. Uruchomienie:
     python3 docs/etap2/diagramy/generate.py
 Wynik: src/*.dot, png/*.png (250 dpi), svg/*.svg
 """
 import pathlib
 import re
 import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import l2_svg  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent
 
@@ -84,39 +88,6 @@ sys -> stripe [label=" płatności,\\n zwroty, webhook", dir=both]; sys -> smtp 
 }'''
 D['c4_l1_kontekst'] = d
 
-# ---------------------------------------------------------------- C4 L2
-d = HEAD
-d += same_rank(person('manager', 'Manager kina'), person('admin', 'Administrator'),
-               person('klient', 'Klient', 'komputer / telefon'), person('kontroler', 'Kontroler', 'Zebra / telefon'))
-inner = same_rank(node('panel', 'Panel webowy<br/>pracownika', 'React, SPA', 'repertuar, sale, nagrody', CON),
-                  node('web', 'Aplikacja webowa<br/>klienta', 'React, SPA', 'zakup, bilety, konto', CON),
-                  node('mob', 'Aplikacja mobilna<br/>kontrolera', 'React, PWA', 'skaner QR', CON))
-inner += same_rank(node('rs', 'Serwis RS', 'Python / FastAPI', 'repertuar i sale', CON),
-                   node('sb', 'Serwis SB', 'Python / FastAPI', 'sprzedaż i bilety', CON),
-                   node('lo', 'Serwis LO', 'Python / FastAPI', 'lojalność', CON))
-inner += same_rank(node('dbrs', 'Baza RS', 'PostgreSQL', '', DB, shape='cylinder'),
-                   node('dbsb', 'Baza SB', 'PostgreSQL', '', DB, shape='cylinder'),
-                   node('mq', 'Broker', 'RabbitMQ', 'zdarzenia', DB, shape='cylinder'),
-                   node('dblo', 'Baza LO', 'PostgreSQL', '', DB, shape='cylinder'))
-d += cluster('sys', 'Absolute Cinema [System]', inner)
-d += same_rank(node('tmdb', 'TMDB API', 'System zewn.', '', EXT), node('stripe', 'Stripe', 'System zewn.', '', EXT),
-               node('smtp', 'Serwer poczty', 'System zewn.', '', EXT),
-               legend([(PER, 'Osoba'), (CON, 'Kontener aplikacyjny'), (DB, 'Baza danych / broker'), (EXT, 'System zewnętrzny')],
-                      'Aplikacje → serwisy: REST/HTTPS przez ALB<br align="left"/>Serwisy ↔ broker: AMQP<br align="left"/>'))
-d += 'dbrs -> tmdb [style=invis]; dbsb -> stripe [style=invis]; mq -> smtp [style=invis]; dblo -> legend [style=invis];\n'
-d += '''manager -> panel; admin -> panel; klient -> web; kontroler -> mob;
-panel -> rs [label=" zarządzanie"]; panel -> lo [label=" nagrody"];
-web -> rs [label=" repertuar"]; web -> sb [label=" zakup, zwroty"]; web -> lo [label=" konto, kupony"];
-mob -> sb [label=" walidacja QR"]; mob -> rs [label=" logowanie", style=dashed];
-rs -> sb [label="plan sali", dir=back]; sb -> lo [label="kupon"];
-rs -> dbrs; sb -> dbsb; lo -> dblo;
-rs -> mq [label=" zdarzenia seansów"]; mq -> sb [label=" zdarzenia\\n seansów"];
-sb -> mq [label=" zakupy,\\n zwroty"]; mq -> lo [label=" zakupy,\\n zwroty"];
-lo -> mq [label=" usunięcie\\n konta", style=dashed, constraint=false];
-sb -> stripe [label=" płatności", dir=both]; sb -> smtp [label=" e-maile"]; rs -> tmdb [label=" import filmów"];
-}'''
-D['c4_l2_kontenery'] = d
-
 # ---------------------------------------------------------------- C4 L3: aplikacja webowa klienta
 d = HEAD.replace('nodesep=0.35', 'nodesep=0.25')
 d += person('klient', 'Klient', 'przeglądarka')
@@ -189,6 +160,12 @@ def main():
         subprocess.run(['dot', '-Tpng', '-Gdpi=250', str(src), '-o', str(ROOT / 'png' / f'{name}.png')], check=True)
         subprocess.run(['dot', '-Tsvg', str(src), '-o', str(ROOT / 'svg' / f'{name}.svg')], check=True)
         print('ok', name)
+    # Diagram kontenerów (L2) ma ręcznie ustalony układ — SVG z l2_svg.py, PNG przez Inkscape
+    svg = ROOT / 'svg' / 'c4_l2_kontenery.svg'
+    svg.write_text(l2_svg.svg(), encoding='utf-8')
+    subprocess.run(['inkscape', str(svg), '--export-type=png', '--export-width=3100',
+                    f'--export-filename={ROOT / "png" / "c4_l2_kontenery.png"}'], check=True, capture_output=True)
+    print('ok c4_l2_kontenery')
 
 
 if __name__ == '__main__':
